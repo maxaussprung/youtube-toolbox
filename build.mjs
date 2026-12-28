@@ -8,7 +8,7 @@ const icons = { 16: 'icons/16.png', 48: 'icons/48.png', 128: 'icons/128.png' };
 const base = {
   manifest_version: 3,
   name: 'Toolbox for YouTube',
-  version: '1.1.0',
+  version: '1.4.0',
   description: 'Swipe to rate your watch history, and rediscover random old videos from your subscriptions.',
   icons,
   action: { default_title: 'Open the YouTube toolbox', default_icon: icons },

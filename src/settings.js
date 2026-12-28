@@ -47,12 +47,16 @@
       back: h('button', { className: 'line', onclick: bringBack }, 'Bring back ignored videos'),
       save: h('button', { className: 'line', onclick: download }, 'Download backup'),
       load: h('button', { className: 'line', onclick: () => file.click() }, 'Restore from backup'),
+      watched: h('select', { id: 'watched', onchange: e => Toolbox.random.setOption('watched', Number(e.target.value)) },
+        ...[[1, 'any of it'], [25, '25% or more'], [50, '50% or more'], [70, '70% or more'], [90, '90% or more']].map(([v, l]) => h('option', { value: String(v) }, l))),
       home: h('input', { type: 'checkbox', onchange: e => api.storage.local.set({ 'opt:home': e.target.checked }) }),
     };
     const part = (title, ...kids) => h('section', {}, h('h2', {}, title), ...kids);
     ui.root = h('section', { className: 'view settings', tabIndex: -1 }, h('div', {},
       part('Save ignored videos to YouTube', ui.syncText, ui.sync),
       part('Homepage', h('label', {}, ui.home, 'Show random videos instead of the YouTube homepage')),
+      part('Watched videos', h('p', {}, 'Videos you only started can still show up in Random.'),
+        h('label', {}, 'Leave out videos when I watched', ui.watched)),
       part('Ignored videos', ui.count, ui.back),
       part('Backup file', h('p', {}, 'A copy of your progress to keep or move by hand.'), h('div', { className: 'row' }, ui.save, ui.load, file))));
     return ui.root;
@@ -75,6 +79,8 @@
     async show() {
       ui.root.focus();
       ui.home.checked = Boolean((await api.storage.local.get('opt:home'))['opt:home']);
+      await Toolbox.random.loadOptions();
+      ui.watched.value = String(Toolbox.random.options.watched);
       run(store.connect);
     },
     hide() {},

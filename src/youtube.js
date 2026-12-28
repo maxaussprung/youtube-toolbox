@@ -110,18 +110,20 @@ globalThis.WatchSwipeYT = (() => {
     reelItemRenderer: r => ({ id: r.videoId, title: text(r.headline), channel: '', length: 'Short' }),
   };
 
-  // Only reliable on English responses.
+  // Upload age as YouTube words it. Only reliable on English responses.
+  // Exact matches only: titles and spoken labels can contain "2 days ago" too.
   const ageOf = item => {
-    for (const s of strings(item)) { const m = s.match(/\d+ (?:second|minute|hour|day|week|month|year)s? ago/); if (m) return m[0]; }
+    for (const s of strings(item)) { const m = s.match(/^\W*(?:Streamed |Premiered )?(\d+ (?:second|minute|hour|day|week|month|year)s? ago)$/); if (m) return m[1]; }
     return '';
   };
   function* strings(node) {
     if (typeof node === 'string') yield node;
     else if (node && typeof node === 'object') for (const v of Object.values(node)) yield* strings(v);
   }
-  // YouTube draws a red progress bar on videos you have (partly) watched.
-  const isWatched = item => !find(item, 'thumbnailOverlayResumePlaybackRenderer').next().done
-    || [...find(item, 'thumbnailOverlayProgressBarViewModel')].some(b => b.startPercent > 0);
+  // How much was watched, in percent: the red progress bar YouTube draws on thumbnails.
+  const progressOf = item => Math.max(0,
+    ...[...find(item, 'thumbnailOverlayResumePlaybackRenderer')].map(b => b.percentDurationWatched ?? 100),
+    ...[...find(item, 'thumbnailOverlayProgressBarViewModel')].map(b => b.startPercent ?? 0));
 
   function parseVideos(data, keep = () => true) {
     const videos = [];
@@ -132,7 +134,7 @@ globalThis.WatchSwipeYT = (() => {
       for (const [key, value] of Object.entries(node)) {
         if (READERS[key] && value) {
           const v = keep(value) && READERS[key](value);
-          if (v && /^[\w-]{11}$/.test(v.id ?? '')) videos.push({ ...v, title: v.title || 'Untitled video', day, age: ageOf(value), watched: isWatched(value) });
+          if (v && /^[\w-]{11}$/.test(v.id ?? '')) videos.push({ ...v, title: v.title || 'Untitled video', day, age: ageOf(value), progress: progressOf(value) });
         } else if (key === 'continuationItemRenderer') {
           const [cmd] = find(value, 'continuationCommand');
           next ??= cmd?.token;

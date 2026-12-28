@@ -8,7 +8,7 @@
   const PENDING = 'ignore', SYNCED = 'ignore+'; // ignored; ignored and in the playlist
   const BATCH = 50;
 
-  let account = null, connecting = null, playlist = null, syncError = null;
+  let account = null, identifying = null, connecting = null, playlist = null, syncError = null;
   const verdicts = new Map();
   let writes = Promise.resolve(); // changes on YouTube go out one at a time, in order
 
@@ -25,13 +25,22 @@
     await api.storage.local.remove(ids.map(keyFor));
   }
 
-  function connect() {
-    connecting ??= (async () => {
+  // Who is signed in, and what this browser remembers for them. Quick.
+  function identify() {
+    identifying ??= (async () => {
       ({ account } = await YT.connect());
       const prefix = keyFor('');
       for (const [k, v] of Object.entries(await api.storage.local.get(null))) {
         if (k.startsWith(prefix)) verdicts.set(k.slice(prefix.length), v);
       }
+    })().catch(e => { identifying = null; throw e; });
+    return identifying;
+  }
+
+  // The same, plus the ignored videos kept on YouTube.
+  function connect() {
+    connecting ??= (async () => {
+      await identify();
       try {
         playlist = await YT.findPlaylist(PLAYLIST_TITLE);
         if (playlist) await pull();
@@ -73,7 +82,7 @@
   });
 
   Toolbox.store = {
-    connect, queue, push,
+    identify, connect, queue, push,
     has: id => verdicts.has(id),
     remember: (id, verdict) => rememberAll([id], verdict),
     forget: id => forgetAll([id]),

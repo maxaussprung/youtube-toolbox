@@ -33,6 +33,10 @@ header .text { margin-left: auto; }
 .settings .row { display: flex; gap: 10px; flex-wrap: wrap; }
 .settings label { display: flex; gap: 10px; align-items: center; cursor: pointer; }
 .settings input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--like); }
+.ws select { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.ws select:focus-visible { outline: 2px solid #8ab4ff; outline-offset: 3px; }
+.ws select:disabled { opacity: .4; }
+.random .bar { flex-wrap: wrap; }
 .solid:disabled { opacity: .4; cursor: default; }
 .line { background: none; border: 1px solid var(--line); border-radius: 10px; padding: 9px 16px; }
 .line:hover:enabled { border-color: var(--ink); } .line:disabled { opacity: .4; cursor: default; }

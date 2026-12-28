@@ -13,14 +13,17 @@ liked or disliked are skipped.
 | Undo    |       | Z   | Brings the card back and removes the verdict |
 
 **Random**: unwatched videos from anywhere in the back catalogue of your subscribed
-channels. "Unwatched" means YouTube shows no progress bar on it and you haven't rated
-or ignored it here. Shorts and streams are left out where possible. The list of
-subscriptions is refreshed once a day.
+channels. It leaves out videos you watched at least 70% of (adjustable in Settings) and
+ones you rated or ignored here, plus Shorts and streams where possible. Limit the age
+with "From the last … years" and "At least … old"; the two can be combined. The same
+videos stay until you press Shuffle, even after a restart; a new age range applies from
+the next Shuffle. "Recently shown" lists the last 200 videos it picked. The list of subscriptions is refreshed once a day.
 
 **Settings**
 - *Save ignored videos to YouTube* keeps them in a private playlist named
   "Toolbox: ignored videos". Any browser with this extension finds it by that name,
   so don't rename it. YouTube playlists hold up to 5,000 videos.
+- *Watched videos* sets how much of a video counts as watched for Random.
 - *Homepage* shows Random instead of the YouTube homepage.
 - *Backup file* saves and restores your progress by hand.
 
